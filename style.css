@@ -1,0 +1,90 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f7f1;
+    color: #24352a;
+}
+
+.container {
+    width: 92%;
+    max-width: 450px;
+    margin: 25px auto;
+    padding: 24px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+}
+
+h1, h2 {
+    color: #16834a;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+h3 {
+    color: #16834a;
+    margin: 18px 0 12px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin: 9px 0;
+    border: 1px solid #d5e5d9;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    border: none;
+    border-radius: 10px;
+    background: #16834a;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+button:active {
+    background: #106638;
+}
+
+button.secondary {
+    background: #e5f2e9;
+    color: #16834a;
+}
+
+.hidden {
+    display: none;
+}
+
+.note {
+    text-align: center;
+    color: #718078;
+    font-size: 13px;
+    margin: 10px;
+}
+
+#studentPaymentQR img,
+#qrPreview img {
+    display: block;
+    margin: 12px auto;
+    border-radius: 12px;
+    max-width: 100%;
+}
+
+#managerFoodList p,
+#managerOrderList p {
+    padding: 12px;
+    margin: 8px 0;
+    background: #f0f7f1;
+    border-radius: 10px;
+}

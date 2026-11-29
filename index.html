@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART CANTEEN 2.0</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5fa;
+            margin: 0;
+            padding: 18px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px #0002;
+        }
+        h1, h2 { color: #173b70; }
+        input, select {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+        button {
+            background: #174b91;
+            color: white;
+            padding: 11px 15px;
+            border: 0;
+            border-radius: 7px;
+            margin: 5px 3px;
+            cursor: pointer;
+        }
+        .secondary { background: #555; }
+        .item {
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 9px;
+        }
+        .hidden { display: none; }
+        .note { color: #8a4b00; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+
+<div class="container" id="homePage">
+
+    <h1>🌿 SMART CANTEEN 2.0</h1>
+
+    <p style="text-align:center; color:#64796b; margin-bottom:25px;">
+        Smart College Canteen Management System
+    </p>
+
+    <div style="text-align:center; margin:25px 0;">
+        <div style="font-size:65px;">🍽️</div>
+        <h2>Welcome!</h2>
+        <p>Fresh Food • Fast Service • Smart Ordering</p>
+    </div>
+
+    <button onclick="showPage('studentLogin')">
+        🎓 Student Login
+    </button>
+
+    <button class="secondary" onclick="showPage('managerLogin')">
+        👨‍💼 Manager Login
+    </button>
+
+    <p class="note">A smarter way to order your food.</p>
+</div>
+
+<div class="container hidden" id="studentLogin">
+
+    <h2>Student Login</h2>
+
+    <select id="collegeName">
+        <option value="">Select Your College</option>
+        <option>Prakasam Engineering College</option>
+        <option>Prakasam Degree College</option>
+        <option>Andhra University</option>
+        <option>JNTU Kakinada</option>
+        <option>Acharya Nagarjuna University</option>
+    </select>
+
+    <input id="studentNumber" placeholder="Admission Number / Roll Number">
+
+    <button onclick="studentContinue()">Continue</button>
+
+    <button class="secondary" onclick="goHome()">Back</button>
+
+</div>
+
+<div class="container hidden" id="studentVerification">
+
+    <h2>Student Verification</h2>
+
+    <p>Demo OTP: 123456</p>
+
+    <p class="note">Demo only. No real SMS is sent.</p>
+
+    <input id="studentOTP" placeholder="Enter 6-digit OTP" maxlength="6">
+
+    <button onclick="verifyStudent()">Verify OTP</button>
+
+</div>
+
+
+<div class="container hidden" id="studentMenu">
+
+    <h1>🍽️ SMART CANTEEN 2.0</h1>
+
+    <p style="text-align:center; color:#64796b;">
+        Welcome! Choose your favourite food.
+    </p>
+
+    <h3>🌿 Today's Food Menu</h3>
+
+    <div id="studentFoodList"></div>
+
+    <div style="background:#e5f2e9; padding:15px; border-radius:12px; margin-top:18px;">
+        <h3 id="cartCount">Cart: 0 items</h3>
+        <button onclick="viewCart()">🛒 View My Cart</button>
+    </div>
+
+    <button class="secondary" onclick="goHome()">
+        Logout
+    </button>
+
+</div>
+
+
+
+<div class="container hidden" id="cartPage">
+
+    <h1>🛒 My Cart</h1>
+
+    <p style="text-align:center; color:#64796b;">
+        Review your food order
+    </p>
+
+    <div id="cartItems"></div>
+
+    <div style="background:#e5f2e9; padding:15px; border-radius:12px; margin:18px 0;">
+        <h3 id="cartTotal">Total: ₹0</h3>
+    </div>
+
+    <h3>💳 Scan & Pay</h3>
+
+    <p class="note">
+        Scan the canteen QR code to make payment.
+    </p>
+
+    <div id="studentPaymentQR">
+        <p>Payment QR Code will appear here.</p>
+    </div>
+
+    <p class="note">
+        Payment gateway is not connected yet.
+        Demo order confirmation only.
+    </p>
+
+    <button onclick="demoPayment()">
+        Confirm Demo Order
+    </button>
+
+    <button class="secondary" onclick="showPage('studentMenu')">
+        Back to Menu
+    </button>
+
+</div>
+
+
+<div class="container hidden" id="managerLogin">
+
+    <h2>Manager Login</h2>
+
+    <input id="collegeCode" placeholder="College Code">
+
+    <input id="managerPassword" type="password" placeholder="College Password">
+
+    <p class="note">Demo login: PEC001 / PEC123</p>
+
+    <button onclick="managerContinue()">Login</button>
+
+    <button class="secondary" onclick="goHome()">Back</button>
+
+</div>
+
+<div class="container hidden" id="orderConfirmation">
+
+    <h2>Order Confirmation</h2>
+
+    <p id="confirmedOrderId"></p>
+    <p id="confirmedOrderTotal"></p>
+    <p id="confirmedPaymentStatus"></p>
+    <p id="confirmedToken"></p>
+
+    <button onclick="showPage('studentMenu')">
+        Back to Menu
+    </button>
+
+</div>
+
+
+<div class="container hidden" id="managerDashboard">
+
+    <h1>👨‍💼 Manager Dashboard</h1>
+
+    <p style="text-align:center; color:#64796b;">
+        SMART CANTEEN 2.0 Management Panel
+    </p>
+
+    <h3>➕ Add Food Item</h3>
+
+    <input id="foodName" placeholder="Enter Food Name">
+
+    <input id="foodPrice" type="number"
+        placeholder="Enter Food Price">
+
+    <button onclick="addFood()">Add Food Item</button>
+
+    <h3>🍽️ Available Food Items</h3>
+
+    <div id="managerFoodList"></div>
+
+    <h3>💳 Canteen Payment QR Code</h3>
+
+    <p class="note">Upload the canteen payment QR image.</p>
+
+    <input type="file" id="paymentQR" accept="image/*">
+
+    <button onclick="savePaymentQR()">
+        Save Payment QR
+    </button>
+
+    <div id="qrPreview"></div>
+
+    <h3>📋 Student Orders</h3>
+
+    <div id="managerOrderList">
+        No Orders Yet
+    </div>
+
+    <button class="secondary" onclick="goHome()">
+        Logout
+    </button>
+
+</div>
+
+
+<script src="script.js"></script>
+
+  
+</body>
+</html>
+
