@@ -2,8 +2,21 @@
   "name": "SMART CANTEEN 2.0",
   "short_name": "SMART CANTEEN",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#07152e",
   "theme_color": "#1565c0",
-  "description": "Smart College Canteen App"
+  "description": "Smart College Canteen App",
+  "icons": [
+    {
+      "src": "./smart-canteen-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./smart-canteen-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
