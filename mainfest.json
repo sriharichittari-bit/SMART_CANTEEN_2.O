@@ -1,0 +1,9 @@
+{
+  "name": "SMART CANTEEN 2.0",
+  "short_name": "SMART CANTEEN",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1565c0",
+  "description": "Smart College Canteen App"
+}
