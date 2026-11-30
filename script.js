@@ -57,12 +57,18 @@ showPage("studentMenu");
 function managerContinue() {
     const code = document.getElementById("collegeCode").value;
     const password = document.getElementById("managerPassword").value;
+    
+        if (code === "PEC001" && password === "PEC123") {
 
-    if (code === "PEC001" && password === "PEC123") {
-        showManagerFood();
-        showManagerOrders();
-        showPage("managerDashboard");
-    } else {
+    localStorage.setItem("smartCanteenSession", JSON.stringify({
+        role: "manager"
+    }));
+
+    showManagerFood();
+    showManagerOrders();
+    showPage("managerDashboard");
+        }
+    else {
         alert("Invalid College Code or Password.");
     }
 }
