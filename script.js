@@ -388,3 +388,28 @@ function savePaymentQR() {
     reader.readAsDataURL(file);
 }
 
+// STUDENT MENU
+function toggleStudentMenu() {
+    document.getElementById("studentOptions")
+        .classList.toggle("hidden");
+}
+
+// MANAGER MENU
+function toggleManagerMenu() {
+    document.getElementById("managerOptions")
+        .classList.toggle("hidden");
+}
+
+// STUDENT LOGOUT
+function studentLogout() {
+    localStorage.removeItem("smartCanteenSession");
+    currentStudent = "";
+    cart = [];
+    goHome();
+}
+
+// MANAGER LOGOUT
+function managerLogout() {
+    localStorage.removeItem("smartCanteenSession");
+    goHome();
+}
