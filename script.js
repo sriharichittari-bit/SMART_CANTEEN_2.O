@@ -426,3 +426,37 @@ function managerLogout() {
     localStorage.removeItem("smartCanteenSession");
     goHome();
 }
+// RESTORE LOGIN SESSION
+function restoreSession() {
+    const savedSession = localStorage.getItem("smartCanteenSession");
+
+    if (!savedSession) {
+        showPage("homePage");
+        return;
+    }
+
+    try {
+        const session = JSON.parse(savedSession);
+
+        if (session.role === "student") {
+            currentStudent = session.student || "";
+            showStudentFood();
+            showPage("studentMenu");
+
+        } else if (session.role === "manager") {
+            showManagerFood();
+            showManagerOrders();
+            showPage("managerDashboard");
+
+        } else {
+            localStorage.removeItem("smartCanteenSession");
+            showPage("homePage");
+        }
+
+    } catch (error) {
+        localStorage.removeItem("smartCanteenSession");
+        showPage("homePage");
+    }
+}
+
+restoreSession();
