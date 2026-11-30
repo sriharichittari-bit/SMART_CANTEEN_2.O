@@ -43,9 +43,16 @@ function verifyStudent() {
     }
 
     alert("Demo verification successful!");
-    showStudentFood();
-    showPage("studentMenu");
-}
+
+localStorage.setItem("smartCanteenSession", JSON.stringify({
+    role: "student",
+    student: currentStudent,
+    college: document.getElementById("collegeName").value
+}));
+
+showStudentFood();
+showPage("studentMenu");
+
 
 function managerContinue() {
     const code = document.getElementById("collegeCode").value;
