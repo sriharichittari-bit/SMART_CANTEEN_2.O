@@ -71,8 +71,8 @@ function managerContinue() {
         alert("Invalid College Code or Password.");
     }
 }
-
-function addFood() {
+async function addFood() {
+  alert("NEW SCRIPT LOADED");
     const name = document.getElementById("foodName").value.trim();
     const price = Number(document.getElementById("foodPrice").value);
 
@@ -81,20 +81,33 @@ function addFood() {
         return;
     }
 
-    foodItems.push({
+    const food = {
         name: name,
         price: price,
         available: true
-    });
+    };
 
-    saveData();
-    document.getElementById("foodName").value = "";
-    document.getElementById("foodPrice").value = "";
+    try {
+const docRef = await firebaseDB.addDoc(
+    firebaseDB.collection(db, "menu"),
+    food
+);
 
-    showManagerFood();
-    alert("Food added successfully!");
+alert("Firebase Document ID: " + docRef.id);
+        foodItems.push(food);
+        saveData();
+
+        document.getElementById("foodName").value = "";
+        document.getElementById("foodPrice").value = "";
+
+        showManagerFood();
+        alert("Food added successfully!");
+    } catch (error) {
+        console.error("Firebase Error:", error);
+      alert(error.message);
+        alert("Food save failed. Please try again.");
+    }
 }
-
 function showManagerFood() {
     const list = document.getElementById("managerFoodList");
     list.innerHTML = "";
