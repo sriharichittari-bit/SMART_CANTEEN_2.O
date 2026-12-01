@@ -52,8 +52,7 @@ localStorage.setItem("smartCanteenSession", JSON.stringify({
 
 showStudentFood();
 showPage("studentMenu");
-
-
+}
 function managerContinue() {
     const code = document.getElementById("collegeCode").value;
     const password = document.getElementById("managerPassword").value;
