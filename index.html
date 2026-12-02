@@ -312,10 +312,15 @@ const firebaseConfig = {
   appId: "1:802913865978:web:3e9eb345803c45b8fdf943",
   measurementId: "G-RTCD76GNTS"
 };
-
 const app = initializeApp(firebaseConfig);
-window.db = getFirestore(app);
 
+let messaging = null;
+
+try {
+    messaging = getMessaging(app);
+} catch (error) {
+    console.warn("Firebase Messaging unavailable:", error);
+}
 window.firebaseMessaging = {
   messaging,
   getToken,
