@@ -329,7 +329,9 @@ window.firebaseMessaging = {
   window.enableManagerNotifications = async function () {
   try {
     const registration = await window.swRegistrationPromise;
-
+if (!messaging) {
+    throw new Error("Firebase Messaging is unavailable in this browser.");
+}
     if (!registration) {
       throw new Error("Service Worker not ready");
     }
