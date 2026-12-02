@@ -266,39 +266,55 @@ if (savedQR) {
 let tokenCounter = Number(localStorage.getItem("tokenCounter")) || 1;
 let tokenSeries = localStorage.getItem("tokenSeries") || "A1";
 
-function generateToken() {
-    const yearCode = "26";
-
-    if (tokenCounter > 99999) {
-        tokenCounter = 1;
-
-        const seriesList = [
-            "A1", "A2", "A3", "A4",
-            "B1", "B2", "B3", "B4",
-            "C1", "C2", "C3", "C4"
-        ];
-
-        let currentIndex = seriesList.indexOf(tokenSeries);
-
-        if (currentIndex === -1 ||
-            currentIndex === seriesList.length - 1) {
-            tokenSeries = "D1";
-        } else {
-            tokenSeries = seriesList[currentIndex + 1];
-        }
+async function generateToken() {
+    if (!firebaseDB || !firebaseDB.db) {
+        throw new Error("Firebase Database not connected");
     }
 
-    const token =
-        "S" + yearCode + "S-" +
-        tokenSeries + "-" +
-        String(tokenCounter).padStart(5, "0");
+    const counterRef = firebaseDB.doc(
+        firebaseDB.db,
+        "tokenCounters",
+        "global"
+    );
 
-    tokenCounter++;
+    const result = await firebaseDB.runTransaction(
+        firebaseDB.db,
+        async (transaction) => {
 
-    localStorage.setItem("tokenCounter", tokenCounter);
-    localStorage.setItem("tokenSeries", tokenSeries);
+            const snapshot = await transaction.get(counterRef);
 
-    return token;
+            if (!snapshot.exists()) {
+                throw new Error("Token Counter not found");
+            }
+
+            let letter = snapshot.data().currentLetter;
+            let number = snapshot.data().currentNumber;
+
+            if (number > 100000) {
+                if (letter === "Z") {
+                    throw new Error("Token limit reached");
+                }
+
+                letter = String.fromCharCode(
+                    letter.charCodeAt(0) + 1
+                );
+                number = 1;
+            }
+
+            const yearCode = String(new Date().getFullYear()).slice(-2);
+
+            const token = "SC" + yearCode + "F9" + letter + number;
+
+            transaction.update(counterRef, {
+                currentLetter: letter,
+                currentNumber: number + 1
+            });
+
+            return token;
+        }
+    );
+
+    return result;
 }
 
 
