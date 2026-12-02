@@ -319,17 +319,27 @@ appScript.src = "script.js";
 document.body.appendChild(appScript);
 </script>
 
+
 <script>
+window.swRegistrationPromise = null;
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("SMART CANTEEN App Ready"))
-      .catch(error => console.log("Service Worker Error:", error));
+    window.swRegistrationPromise = navigator.serviceWorker.register("./sw.js")
+      .then(registration => {
+        console.log("SMART CANTEEN App Ready");
+        return registration;
+      })
+      .catch(error => {
+        console.log("Service Worker Error:", error);
+        throw error;
+      });
   });
 }
 </script>
 
 </body>
 </html>
+
 
 
