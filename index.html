@@ -256,7 +256,52 @@
 
 </div>
 
-  <script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  onSnapshot,
+  doc,
+  setDoc,
+  updateDoc,
+  deleteDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDxTBGDD2v8r2K61KuzHUEL6kYLsDLk7eU",
+  authDomain: "smart-canteen-2.firebaseapp.com",
+  projectId: "smart-canteen-2",
+  storageBucket: "smart-canteen-2.firebasestorage.app",
+  messagingSenderId: "802913865978",
+  appId: "1:802913865978:web:3e9eb345803c45b8fdf943",
+  measurementId: "G-RTCD76GNTS"
+};
+
+const app = initializeApp(firebaseConfig);
+window.db = getFirestore(app);
+
+window.firebaseDB = {
+  db: window.db,
+  collection,
+  addDoc,
+  getDocs,
+  onSnapshot,
+  doc,
+  setDoc,
+  updateDoc,
+  deleteDoc
+};
+
+const appScript = document.createElement("script");
+appScript.src = "script.js";
+document.body.appendChild(appScript);
+</script>
+
+<script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
@@ -264,7 +309,9 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.log("Service Worker Error:", error));
   });
 }
-  </script>
+</script>
+
 </body>
 </html>
+
 
