@@ -490,6 +490,3 @@ function restoreSession() {
 }
 
 restoreSession();
-generateToken()
-    .then(token => console.log("Generated Token:", token))
-    .catch(error => console.error("Token Error:", error));
