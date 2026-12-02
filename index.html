@@ -236,6 +236,15 @@
     </div>
 </div>
     <h1>👨‍💼 Manager Dashboard</h1>
+<button onclick="enableManagerNotifications().then(token => {
+    if (token) {
+        alert('Manager Notifications Enabled!');
+    } else {
+        alert('Notification permission not granted or error occurred.');
+    }
+})">
+    🔔 Enable Manager Notifications
+</button>
 
     <p style="text-align:center; color:#64796b;">
         SMART CANTEEN 2.0 Management Panel
