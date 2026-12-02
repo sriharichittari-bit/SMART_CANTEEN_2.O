@@ -490,3 +490,12 @@ function restoreSession() {
 }
 
 restoreSession();
+async function testTokenGeneration() {
+    try {
+        const token = await generateToken();
+        alert("Generated Token: " + token);
+    } catch (error) {
+        console.error(error);
+        alert("Token Error: " + error.message);
+    }
+}
