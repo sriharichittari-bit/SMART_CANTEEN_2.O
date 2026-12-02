@@ -3,7 +3,27 @@ importScripts("https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"
 importScripts("https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js");
 
 firebase.initializeApp({
-  apiKey: "BLX6gtIToFR4NjlVZ5_lbeAub1bvqp2FwrdH_kyS9IFK0MCwlo-qmYiJeyHY2OjNll6hCAeHdtW_24XYmYEgGEE",
+  apikey:"// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDxTBGDD2v8r2K61KuzHUEL6kYLsDLk7eU",
+  authDomain: "smart-canteen-2.firebaseapp.com",
+  projectId: "smart-canteen-2",
+  storageBucket: "smart-canteen-2.firebasestorage.app",
+  messagingSenderId: "802913865978",
+  appId: "1:802913865978:web:3e9eb345803c45b8fdf943",
+  measurementId: "G-RTCD76GNTS"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);",
   authDomain: "smart-canteen-2.firebaseapp.com",
   projectId: "smart-canteen-2",
   storageBucket: "smart-canteen-2.firebasestorage.app",
