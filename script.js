@@ -1,7 +1,10 @@
-
 let foodItems = JSON.parse(localStorage.getItem("foodItems")) || [];
 let orders = JSON.parse(localStorage.getItem("orders")) || [];
 let cart = [];
+
+const firebaseDB = window.firebaseDB;
+const db = firebaseDB ? firebaseDB.db : null;
+
 let currentStudent = "";
 
 function saveData() {
@@ -72,7 +75,6 @@ function managerContinue() {
     }
 }
 async function addFood() {
-  alert("NEW SCRIPT LOADED");
     const name = document.getElementById("foodName").value.trim();
     const price = Number(document.getElementById("foodPrice").value);
 
