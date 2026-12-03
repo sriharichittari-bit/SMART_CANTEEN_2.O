@@ -78,6 +78,9 @@ async function managerContinue() {
             email,
             password
         );
+      localStorage.setItem("smartCanteenSession", JSON.stringify({
+    role: "manager"
+}));
 
         showManagerFood();
         showManagerOrders();
@@ -91,42 +94,6 @@ async function managerContinue() {
     }
 }
 
-    function addFood() {
-    const name = document.getElementById("foodName").value.trim();
-    const price = Number(document.getElementById("foodPrice").value);
-
-    if (!name || price <= 0) {
-        alert("Enter valid food name and price.");
-        return;
-    }
-
-    const food = {
-        name: name,
-        price: price,
-        available: true
-    };
-
-    try {
-const docRef = await firebaseDB.addDoc(
-    firebaseDB.collection(db, "menu"),
-    food
-);
-
-alert("Firebase Document ID: " + docRef.id);
-        foodItems.push(food);
-        saveData();
-
-        document.getElementById("foodName").value = "";
-        document.getElementById("foodPrice").value = "";
-
-        showManagerFood();
-        alert("Food added successfully!");
-    } catch (error) {
-        console.error("Firebase Error:", error);
-      alert(error.message);
-        alert("Food save failed. Please try again.");
-    }
-}
 function showManagerFood() {
     const list = document.getElementById("managerFoodList");
     list.innerHTML = "";
@@ -333,8 +300,6 @@ async function generateToken() {
 
     return result;
 }
-
-
 function demoPayment() {
     if (cart.length === 0) {
         alert("Your cart is empty!");
@@ -469,11 +434,25 @@ function studentLogout() {
 }
 
 // MANAGER LOGOUT
-function managerLogout() {
-    localStorage.removeItem("smartCanteenSession");
-    goHome();
+
+async function managerLogout() {
+    try {
+        await window.firebaseAuth.signOut(
+            window.firebaseAuth.auth
+        );
+
+        localStorage.removeItem("smartCanteenSession");
+        goHome();
+
+        alert("Manager Logged Out Successfully!");
+
+    } catch (error) {
+        console.error("Logout Error:", error);
+        alert("Logout failed. Please try again.");
+    }
 }
 // RESTORE LOGIN SESSION
+
 function restoreSession() {
     const savedSession = localStorage.getItem("smartCanteenSession");
 
@@ -491,9 +470,16 @@ function restoreSession() {
             showPage("studentMenu");
 
         } else if (session.role === "manager") {
-            showManagerFood();
-            showManagerOrders();
-            showPage("managerDashboard");
+            const auth = window.firebaseAuth?.auth;
+
+            if (auth && auth.currentUser) {
+                showManagerFood();
+                showManagerOrders();
+                showPage("managerDashboard");
+            } else {
+                localStorage.removeItem("smartCanteenSession");
+                showPage("homePage");
+            }
 
         } else {
             localStorage.removeItem("smartCanteenSession");
@@ -501,6 +487,7 @@ function restoreSession() {
         }
 
     } catch (error) {
+        console.error("Session Restore Error:", error);
         localStorage.removeItem("smartCanteenSession");
         showPage("homePage");
     }
@@ -516,3 +503,4 @@ async function testTokenGeneration() {
         alert("Token Error: " + error.message);
     }
 }
+
