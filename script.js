@@ -56,25 +56,42 @@ localStorage.setItem("smartCanteenSession", JSON.stringify({
 showStudentFood();
 showPage("studentMenu");
 }
-function managerContinue() {
-    const code = document.getElementById("collegeCode").value;
+
+async function managerContinue() {
+    const code = document.getElementById("collegeCode").value.trim();
+    const email = document.getElementById("managerEmail").value.trim();
     const password = document.getElementById("managerPassword").value;
-    
-        if (code === "PEC001" && password === "PEC123") {
 
-    localStorage.setItem("smartCanteenSession", JSON.stringify({
-        role: "manager"
-    }));
+    if (!code || !email || !password) {
+        alert("Please enter College Code, Email and Password.");
+        return;
+    }
 
-    showManagerFood();
-    showManagerOrders();
-    showPage("managerDashboard");
-        }
-    else {
-        alert("Invalid College Code or Password.");
+    if (code !== "PEC001") {
+        alert("Invalid College Code.");
+        return;
+    }
+
+    try {
+        await window.firebaseAuth.signInWithEmailAndPassword(
+            window.firebaseAuth.auth,
+            email,
+            password
+        );
+
+        showManagerFood();
+        showManagerOrders();
+        showPage("managerDashboard");
+
+        alert("Manager Login Successful!");
+
+    } catch (error) {
+        console.error("Manager Login Error:", error);
+        alert("Login failed. Please check your Email and Password.");
     }
 }
-async function addFood() {
+
+    function addFood() {
     const name = document.getElementById("foodName").value.trim();
     const price = Number(document.getElementById("foodPrice").value);
 
