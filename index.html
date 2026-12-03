@@ -307,7 +307,8 @@ import {
 import {
   getAuth,
   signInWithEmailAndPassword,
-  signOut
+  signOut,
+onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 const firebaseConfig = {
   apiKey: "AIzaSyDxTBGDD2v8r2K61KuzHUEL6kYLsDLk7eU",
@@ -329,7 +330,8 @@ const auth = getAuth(app);
 window.firebaseAuth = {
     auth,
     signInWithEmailAndPassword,
-    signOut
+    signOut,
+    onAuthStateChanged
 };
 let messaging = null;
 
