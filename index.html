@@ -320,6 +320,17 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 window.db = getFirestore(app);
+const app = initializeApp(firebaseConfig);
+
+window.db = getFirestore(app);
+
+const auth = getAuth(app);
+
+window.firebaseAuth = {
+    auth,
+    signInWithEmailAndPassword,
+    signOut
+};
 let messaging = null;
 
 try {
