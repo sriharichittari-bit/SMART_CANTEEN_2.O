@@ -2,7 +2,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <body>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SMART CANTEEN 2.0</title>
@@ -302,7 +301,8 @@ import {
   doc,
   setDoc,
   updateDoc,
-  deleteDoc
+  deleteDoc,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -315,7 +315,7 @@ const firebaseConfig = {
   measurementId: "G-RTCD76GNTS"
 };
 const app = initializeApp(firebaseConfig);
-
+window.db = getFirestore(app);
 let messaging = null;
 
 try {
@@ -365,7 +365,8 @@ window.firebaseDB = {
   doc,
   setDoc,
   updateDoc,
-  deleteDoc
+  deleteDoc,
+  runTransaction
 };
 
 const appScript = document.createElement("script");
