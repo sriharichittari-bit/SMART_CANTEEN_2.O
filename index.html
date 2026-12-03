@@ -304,7 +304,11 @@ import {
   deleteDoc,
   runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 const firebaseConfig = {
   apiKey: "AIzaSyDxTBGDD2v8r2K61KuzHUEL6kYLsDLk7eU",
   authDomain: "smart-canteen-2.firebaseapp.com",
