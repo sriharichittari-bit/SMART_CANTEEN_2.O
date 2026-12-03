@@ -1,411 +1,515 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SMART CANTEEN 2.0</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f3f5fa;
-            margin: 0;
-            padding: 18px;
-        }
-        .container {
-            max-width: 600px;
-            margin: 20px auto;
-            background: white;
-            padding: 20px;
-            border-radius: 14px;
-            box-shadow: 0 3px 15px #0002;
-        }
-        h1, h2 { color: #173b70; }
-        input, select {
-            display: block;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 12px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 7px;
-        }
-        button {
-            background: #174b91;
-            color: white;
-            padding: 11px 15px;
-            border: 0;
-            border-radius: 7px;
-            margin: 5px 3px;
-            cursor: pointer;
-        }
-        .secondary { background: #555; }
-        .item {
-            border: 1px solid #ddd;
-            padding: 12px;
-            margin: 10px 0;
-            border-radius: 9px;
-        }
-        .hidden { display: none; }
-        .note { color: #8a4b00; font-size: 14px; }
-    </style>
-    <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1565c0">
-</head>
-  <>
-<>
+let foodItems = JSON.parse(localStorage.getItem("foodItems")) || [];
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+let cart = [];
 
+const firebaseDB = window.firebaseDB;
+const db = firebaseDB ? firebaseDB.db : null;
 
-<div class="container" id="homePage">
+let currentStudent = "";
 
-    <h1>🌿 SMART CANTEEN 2.0</h1>
-
-    <p style="text-align:center; color:#64796b; margin-bottom:25px;">
-        Smart College Canteen Management System
-    </p>
-
-    <div style="text-align:center; margin:25px 0;">
-        <div style="font-size:65px;">🍽️</div>
-        <h2>Welcome!</h2>
-        <p>Fresh Food • Fast Service • Smart Ordering</p>
-    </div>
-
-    <button onclick="showPage('studentLogin')">
-        🎓 Student Login
-    </button>
-
-    <button class="secondary" onclick="showPage('managerLogin')">
-        👨‍💼 Manager Login
-    </button>
-
-    <p class="note">A smarter way to order your food.</p>
-</div>
-
-<div class="container hidden" id="studentLogin">
-
-    <h2>Student Login</h2>
-
-    <select id="collegeName">
-        <option value="">Select Your College</option>
-        <option value="PEC">Prakasam Engineering College</option>
-        <option value="PDC">Prakasam Degree College</option>
-        <option valur="ADHU">Andhra University</option>
-        <option valie="JNTU">JNTU Kakinada</option>
-        <option value="ANU">Acharya Nagarjuna University</option>
-        <option value="GLIM">A1 Global Institute of Engineering & Technology</option>
-        <option value="ABRK">ABR College of Engineering & Technology</option>
-        <option value="BVSR">Buchepalli Venkayamma Subbareddy Engineering College</option>
-        <option value="CECC">Chirala Engineering College</option>
-        <option value="SGIT">Dr. Samuel George Institute of Engineering & Technology</option>
-        <option value="IITM">Indira Institute of Technology & Science</option>
-        <option value="KCIT">Krishna Chaitanya Institute of Technology & Sciences</option>
-        <option value="MLEC">Malineni Lakshmaiah Engineering College</option>
-        <option value="PACE">PACE Institute of Technology & Sciences</option>
-        <option value="PKSK">Prakasam Engineering College</option>
-        <option value="QISE">QIS College of Engineering & Technology</option>
-        <option value="QIES2">QIS College of Engineering & Technology 2nd Shift</option>
-        <option value="RNEC">Rao & Naidu Engineering College</option>
-        <option value="RGAN">RISE Gandhi Group of Institutions</option>
-        <option value="RPRA">RISE Prakasam Group of Institutions</option>
-        <option value="SSNE">Sri Satya Narayana Engineering College</option>
-        <option value="SSNO">Sri Veeravenkata Satyanarayana Engineering College</option>
-     </select>
-
-
-    <input id="studentNumber" placeholder="Admission Number / Roll Number">
-
-    <button onclick="studentContinue()">Continue</button>
-
-</div>
-
-<div class="container hidden" id="studentVerification">
-
-    <h2>Student Verification</h2>
-
-    <p>Demo OTP: 123456</p>
-
-    <p class="note">Demo only. No real SMS is sent.</p>
-
-    <input id="studentOTP" placeholder="Enter 6-digit OTP" maxlength="6">
-
-    <button onclick="verifyStudent()">Verify OTP</button>
-
-</div>
-
-<div class="container hidden" id="studentMenu">
-<div class="menu-container" style="text-align:right;">
-    <button onclick="toggleStudentMenu()">⋮</button>
-
-    <div id="studentOptions" class="hidden">
-        <button onclick="studentLogout()">Logout</button>
-    </div>
-</div>
-    <h1>🍽️ SMART CANTEEN 2.0</h1>
-
-    <p style="text-align:center; color:#64796b;">
-        Welcome! Choose your favourite food.
-    </p>
-
-    <h3>🌿 Today's Food Menu</h3>
-
-    <div id="studentFoodList"></div>
-
-    <div style="background:#e5f2e9; padding:15px; border-radius:12px; margin-top:18px;">
-        <h3 id="cartCount">Cart: 0 items</h3>
-        <button onclick="viewCart()">🛒 View My Cart</button>
-    </div>
-</div>
-<div class="container hidden" id="cartPage">
-
-    <h1>🛒 My Cart</h1>
-
-    <p style="text-align:center; color:#64796b;">
-        Review your food order
-    </p>
-
-    <div id="cartItems"></div>
-
-    <div style="background:#e5f2e9; padding:15px; border-radius:12px; margin:18px 0;">
-        <h3 id="cartTotal">Total: ₹0</h3>
-    </div>
-
-    <h3>💳 Scan & Pay</h3>
-
-    <p class="note">
-        Scan the canteen QR code to make payment.
-    </p>
-
-    <div id="studentPaymentQR">
-        <p>Payment QR Code will appear here.</p>
-    </div>
-
-    <p class="note">
-        Payment gateway is not connected yet.
-        Demo order confirmation only.
-    </p>
-
-    <button onclick="demoPayment()">
-        Confirm Demo Order
-    </button>
-
-    <button class="secondary" onclick="showPage('studentMenu')">
-        Back to Menu
-    </button>
-
-</div>
-
-
-<div class="container hidden" id="managerLogin">
-
-    <h2>Manager Login</h2>
-
-    <input id="collegeCode" placeholder="College Code">
-    <input id="managerEmail" type="email" placeholder="Manager Email">
-    <input id="managerPassword" type="password" placeholder="College Password">
-
-    <p class="note">Demo login: PEC001 / PEC123</p>
-
-    <button onclick="managerContinue()">Login</button>
-
-    <button class="secondary" onclick="goHome()">Back</button>
-
-</div>
-
-<div class="container hidden" id="orderConfirmation">
-
-    <h2>Order Confirmation</h2>
-
-    <p id="confirmedOrderId"></p>
-    <p id="confirmedOrderTotal"></p>
-    <p id="confirmedPaymentStatus"></p>
-    <p id="confirmedToken"></p>
-
-    <button onclick="showPage('studentMenu')">
-        Back to Menu
-    </button>
-
-</div>
-
-
-<div class="container hidden" id="managerDashboard">
-<div style="text-align:right;">
-    <button onclick="toggleManagerMenu()">⋮</button>
-
-    <div id="managerOptions" class="hidden">
-        <button onclick="managerLogout()">Logout</button>
-    </div>
-</div>
-    <h1>👨‍💼 Manager Dashboard</h1>
-  <button onclick="enableManagerNotifications().then(token => {
-    if (token) {
-        alert('Manager Notifications Enabled!');
-    } else {
-        alert('Notification permission not granted or error occurred.');
-    }
-})">
-    🔔 Enable Manager Notifications
-  </button>
-  <button onclick="testTokenGeneration()">
-    🧪 Test Token Generation
-  </button>
-
-    <p style="text-align:center; color:#64796b;">
-        SMART CANTEEN 2.0 Management Panel
-    </p>
-
-    <h3>➕ Add Food Item</h3>
-
-    <input id="foodName" placeholder="Enter Food Name">
-
-    <input id="foodPrice" type="number"
-        placeholder="Enter Food Price">
-
-    <button onclick="addFood()">Add Food Item</button>
-
-    <h3>🍽️ Available Food Items</h3>
-
-    <div id="managerFoodList"></div>
-
-    <h3>💳 Canteen Payment QR Code</h3>
-
-    <p class="note">Upload the canteen payment QR image.</p>
-
-    <input type="file" id="paymentQR" accept="image/*">
-
-    <button onclick="savePaymentQR()">
-        Save Payment QR
-    </button>
-
-    <div id="qrPreview"></div>
-
-    <h3>📋 Student Orders</h3>
-
-    <div id="managerOrderList">
-        No Orders Yet
-    </div>
-
-</div>
-    
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {
-  getMessaging,
-  getToken,
-  onMessage
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js";
-import {
-  getFirestore,
-  collection,
-  addDoc,
-  getDocs,
-  onSnapshot,
-  doc,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  runTransection
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyDxTBGDD2v8r2K61KuzHUEL6kYLsDLk7eU",
-  authDomain: "smart-canteen-2.firebaseapp.com",
-  projectId: "smart-canteen-2",
-  storageBucket: "smart-canteen-2.firebasestorage.app",
-  messagingSenderId: "802913865978",
-  appId: "1:802913865978:web:3e9eb345803c45b8fdf943",
-  measurementId: "G-RTCD76GNTS"
-};
-const app = initializeApp(firebaseConfig);
-window.db = getFirestore(app);
-  const auth = getAuth(app);
-
-window.firebaseAuth = {
-    auth,
-    signInWithEmailAndPassword,
-    signOut
-};
-let messaging = null;
-
-try {
-    messaging = getMessaging(app);
-} catch (error) {
-    console.warn("Firebase Messaging unavailable:", error);
+function saveData() {
+    localStorage.setItem("foodItems", JSON.stringify(foodItems));
+    localStorage.setItem("orders", JSON.stringify(orders));
 }
-window.firebaseMessaging = {
-  messaging,
-  getToken,
-  onMessage
-};
-  window.enableManagerNotifications = async function () {
-  try {
-    const registration = await window.swRegistrationPromise;
-if (!messaging) {
-    throw new Error("Firebase Messaging is unavailable in this browser.");
+
+function showPage(pageId) {  
+    document.querySelectorAll(".container").forEach(page => {
+        page.classList.add("hidden");
+    });
+    document.getElementById(pageId).classList.remove("hidden");
 }
-    if (!registration) {
-      throw new Error("Service Worker not ready");
+
+function goHome() {
+    cart = [];
+    showPage("homePage");
+}
+
+function studentContinue() {
+    const college = document.getElementById("collegeName").value;
+    const number = document.getElementById("studentNumber").value.trim();
+
+    if (!college || !number) {
+        alert("Select college and enter your student number.");
+        return;
     }
 
-    const permission = await Notification.requestPermission();
+    currentStudent = number;
+    showPage("studentVerification");
+}
 
-    if (permission !== "granted") {
-      return false;
+function verifyStudent() {
+    const otp = document.getElementById("studentOTP").value;
+
+    if (otp !== "123456") {
+        alert("Invalid demo OTP.");
+        return;
     }
 
-    const token = await getToken(messaging, {
-      vapidKey: "BLX6gtIToFR4NjlVZ5_lbeAub1bvqp2FwrdH_kyS9IFK0MCwlo-qmYiJeyHY2OjNll6hCAeHdtW_24XYmYEgGEE",
-      serviceWorkerRegistration: registration
+    alert("Demo verification successful!");
+
+localStorage.setItem("smartCanteenSession", JSON.stringify({
+    role: "student",
+    student: currentStudent,
+    college: document.getElementById("collegeName").value
+}));
+
+showStudentFood();
+showPage("studentMenu");
+}
+
+async function managerContinue() {
+    const code = document.getElementById("collegeCode").value.trim();
+    const email = document.getElementById("managerEmail").value.trim();
+    const password = document.getElementById("managerPassword").value;
+
+    if (!code || !email || !password) {
+        alert("Please enter College Code, Email and Password.");
+        return;
+    }
+
+    if (code !== "PEC001") {
+        alert("Invalid College Code.");
+        return;
+    }
+
+    try {
+        await window.firebaseAuth.signInWithEmailAndPassword(
+            window.firebaseAuth.auth,
+            email,
+            password
+        );
+      localStorage.setItem("smartCanteenSession", JSON.stringify({
+    role: "manager"
+}));
+
+        showManagerFood();
+        showManagerOrders();
+        showPage("managerDashboard");
+
+        alert("Manager Login Successful!");
+
+    } catch (error) {
+        console.error("Manager Login Error:", error);
+        alert("Login failed. Please check your Email and Password.");
+    }
+}
+
+function showManagerFood() {
+    const list = document.getElementById("managerFoodList");
+    list.innerHTML = "";
+
+    if (foodItems.length === 0) {
+        list.textContent = "No Food Items Added";
+        return;
+    }
+
+    foodItems.forEach((food, index) => {
+        const item = document.createElement("div");
+        item.className = "item";
+
+        const details = document.createElement("p");
+        details.textContent = food.name + " - ₹" + food.price +
+            " - " + (food.available ? "Available" : "Not Available");
+
+        const edit = document.createElement("button");
+        edit.textContent = "Edit";
+        edit.onclick = () => editFood(index);
+
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.onclick = () => deleteFood(index);
+
+        const status = document.createElement("button");
+        status.textContent = "Change Availability";
+        status.onclick = () => toggleFoodAvailability(index);
+
+        item.append(details, edit, remove, status);
+        list.appendChild(item);
+    });
+}
+
+function editFood(index) {
+    const newName = prompt("Enter new food name:", foodItems[index].name);
+    if (newName === null || !newName.trim()) return;
+
+    const newPrice = prompt("Enter new price:", foodItems[index].price);
+    if (newPrice === null || Number(newPrice) <= 0) return;
+
+    foodItems[index].name = newName.trim();
+    foodItems[index].price = Number(newPrice);
+
+    saveData();
+    showManagerFood();
+}
+
+function deleteFood(index) {
+    if (!confirm("Delete this food item?")) return;
+
+    foodItems.splice(index, 1);
+    saveData();
+    showManagerFood();
+}
+
+function toggleFoodAvailability(index) {
+    foodItems[index].available = !foodItems[index].available;
+    saveData();
+    showManagerFood();
+}
+
+function showStudentFood() {
+    const list = document.getElementById("studentFoodList");
+    list.innerHTML = "";
+
+    const availableFoods = foodItems
+        .map((food, index) => ({ food, index }))
+        .filter(item => item.food.available);
+
+    if (availableFoods.length === 0) {
+        list.textContent = "No Food Items Available";
+        return;
+    }
+
+    availableFoods.forEach(({ food, index }) => {
+        const item = document.createElement("div");
+        item.className = "item";
+
+        const name = document.createElement("h3");
+        name.textContent = food.name;
+
+        const price = document.createElement("p");
+        price.textContent = "Price: ₹" + food.price;
+
+        const button = document.createElement("button");
+        button.textContent = "Add to Cart";
+        button.onclick = () => addToCart(index);
+
+        item.append(name, price, button);
+        list.appendChild(item);
+    });
+}
+
+function addToCart(index) {
+    const food = foodItems[index];
+
+    if (!food || !food.available) {
+        alert("This food is not available.");
+        return;
+    }
+
+    cart.push({
+        name: food.name,
+        price: food.price
     });
 
-    return token;
+    document.getElementById("cartCount").textContent =
+        "Cart: " + cart.length + " items";
 
-  } catch (error) {
-    console.error("Notification Error:", error);
-    return false;
-  }
-};
-window.db = getFirestore(app);
-
-window.firebaseDB = {
-  db: window.db,
-  collection,
-  addDoc,
-  getDocs,
-  onSnapshot,
-  doc,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  runTransaction
-};
-
-const appScript = document.createElement("script");
-appScript.src = "script.js";
-document.body.appendChild(appScript);
-</script>
-
-<script>
-window.swRegistrationPromise = null;
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    window.swRegistrationPromise = navigator.serviceWorker.register("./sw.js")
-      .then(registration => {
-        console.log("SMART CANTEEN App Ready");
-        return registration;
-      })
-      .catch(error => {
-        console.log("Service Worker Error:", error);
-        throw error;
-      });
-  });
+    alert(food.name + " added to cart!");
 }
-</script>
 
-</body>
-</html>
+function viewCart() {
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+
+    const list = document.getElementById("cartItems");
+    list.innerHTML = "";
+
+    let total = 0;
+
+    cart.forEach(food => {
+        const item = document.createElement("p");
+        item.textContent = food.name + " - ₹" + food.price;
+        list.appendChild(item);
+        total += food.price;
+    });
+
+    document.getElementById("cartTotal").textContent =
+        "Total: ₹" + total;
+
+const savedQR = localStorage.getItem("canteenPaymentQR");
+const qrArea = document.getElementById("studentPaymentQR");
+
+qrArea.innerHTML = "";
+
+if (savedQR) {
+    const qrImage = document.createElement("img");
+    qrImage.src = savedQR;
+    qrImage.style.width = "220px";
+    qrImage.style.maxWidth = "100%";
+    qrArea.appendChild(qrImage);
+} else {
+    qrArea.textContent = "Manager has not uploaded a QR Code yet.";
+}
+
+    showPage("cartPage");
+}
+
+
+let tokenCounter = Number(localStorage.getItem("tokenCounter")) || 1;
+let tokenSeries = localStorage.getItem("tokenSeries") || "A1";
+
+async function generateToken() {
+    if (!firebaseDB || !firebaseDB.db) {
+        throw new Error("Firebase Database not connected");
+    }
+
+    const counterRef = firebaseDB.doc(
+        firebaseDB.db,
+        "tokenCounters",
+        "global"
+    );
+
+    const result = await firebaseDB.runTransaction(
+        firebaseDB.db,
+        async (transaction) => {
+
+            const snapshot = await transaction.get(counterRef);
+
+            if (!snapshot.exists()) {
+                throw new Error("Token Counter not found");
+            }
+
+            let letter = snapshot.data().currentLetter;
+            let number = snapshot.data().currentNumber;
+
+            if (number > 100000) {
+                if (letter === "Z") {
+                    throw new Error("Token limit reached");
+                }
+
+                letter = String.fromCharCode(
+                    letter.charCodeAt(0) + 1
+                );
+                number = 1;
+            }
+
+            const yearCode = String(new Date().getFullYear()).slice(-2);
+
+            const token = "SC" + yearCode + "F9" + letter + number;
+
+            transaction.update(counterRef, {
+                currentLetter: letter,
+                currentNumber: number + 1
+            });
+
+            return token;
+        }
+    );
+
+    return result;
+}
+function demoPayment() {
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+
+    const total = cart.reduce((sum, food) => sum + food.price, 0);
+
+    const order = {
+        id: "SC" + Date.now(),
+        student: currentStudent,
+        items: cart.map(food => ({
+            name: food.name,
+            price: food.price
+        })),
+        total: total,
+        status: "DEMO - Not Paid",
+        token: "PENDING PAYMENT"
+    };
+
+    orders.push(order);
+    saveData();
+
+    document.getElementById("confirmedOrderId").textContent =
+        "Order ID: " + order.id;
+
+    document.getElementById("confirmedOrderTotal").textContent =
+        "Total: ₹" + order.total;
+
+    document.getElementById("confirmedPaymentStatus").textContent =
+        "Payment: " + order.status;
+
+    document.getElementById("confirmedToken").textContent =
+        "Token: " + order.token;
+
+    cart = [];
+
+    document.getElementById("cartCount").textContent =
+        "Cart: 0 items";
+
+    showManagerOrders();
+    showPage("orderConfirmation");
+}
+
+
+function showManagerOrders() {
+    const list = document.getElementById("managerOrderList");
+    list.innerHTML = "";
+
+    if (orders.length === 0) {
+        list.textContent = "No Orders Yet";
+        return;
+    }
+
+    orders.forEach(order => {
+        const item = document.createElement("div");
+        item.className = "item";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Order ID: " + order.id;
+
+        const details = document.createElement("p");
+        const foodDetails = order.items.map(food =>
+            food.name + " - ₹" + food.price
+        ).join(", ");
+
+        details.textContent =
+            "Student: " + order.student +
+            " | Food: " + foodDetails +
+            " | Total: ₹" + order.total +
+            " | Status: " + order.status;
+
+        item.append(heading, details);
+        list.appendChild(item);
+    });
+}
+
+function savePaymentQR() {
+    const fileInput = document.getElementById("paymentQR");
+    const preview = document.getElementById("qrPreview");
+
+    if (!fileInput.files || fileInput.files.length === 0) {
+        alert("Please select a QR Code image.");
+        return;
+    }
+
+    const file = fileInput.files[0];
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select an image file.");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function() {
+        localStorage.setItem("canteenPaymentQR", reader.result);
+
+        preview.innerHTML = "";
+
+        const image = document.createElement("img");
+        image.src = reader.result;
+        image.style.width = "200px";
+        image.style.maxWidth = "100%";
+
+        preview.appendChild(image);
+
+        alert("Payment QR Code saved successfully!");
+    };
+
+    reader.readAsDataURL(file);
+}
+
+// STUDENT MENU
+function toggleStudentMenu() {
+    document.getElementById("studentOptions")
+        .classList.toggle("hidden");
+}
+
+// MANAGER MENU
+function toggleManagerMenu() {
+    document.getElementById("managerOptions")
+        .classList.toggle("hidden");
+}
+
+// STUDENT LOGOUT
+function studentLogout() {
+    localStorage.removeItem("smartCanteenSession");
+    currentStudent = "";
+    cart = [];
+    goHome();
+}
+
+// MANAGER LOGOUT
+
+async function managerLogout() {
+    try {
+        await window.firebaseAuth.signOut(
+            window.firebaseAuth.auth
+        );
+
+        localStorage.removeItem("smartCanteenSession");
+        goHome();
+
+        alert("Manager Logged Out Successfully!");
+
+    } catch (error) {
+        console.error("Logout Error:", error);
+        alert("Logout failed. Please try again.");
+    }
+}
+// RESTORE LOGIN SESSION
+
+
+function restoreSession() {
+    const savedSession = localStorage.getItem("smartCanteenSession");
+
+    if (!savedSession) {
+        showPage("homePage");
+        return;
+    }
+
+    try {
+        const session = JSON.parse(savedSession);
+
+        if (session.role === "student") {
+            currentStudent = session.student || "";
+            showStudentFood();
+            showPage("studentMenu");
+
+        } else if (session.role === "manager") {
+            const auth = window.firebaseAuth?.auth;
+            const authListener = window.firebaseAuth?.onAuthStateChanged;
+
+            if (!auth || !authListener) {
+                showPage("homePage");
+                return;
+            }
+
+            authListener(auth, (user) => {
+                if (user) {
+                    showManagerFood();
+                    showManagerOrders();
+                    showPage("managerDashboard");
+                } else {
+                    localStorage.removeItem("smartCanteenSession");
+                    showPage("homePage");
+                }
+            });
+
+        } else {
+            localStorage.removeItem("smartCanteenSession");
+            showPage("homePage");
+        }
+
+    } catch (error) {
+        console.error("Session Restore Error:", error);
+        localStorage.removeItem("smartCanteenSession");
+        showPage("homePage");
+    }
+}
+
+restoreSession();
+async function testTokenGeneration() {
+    try {
+        const token = await generateToken();
+        alert("Generated Token: " + token);
+    } catch (error) {
+        console.error(error);
+        alert("Token Error: " + error.message);
+    }
+}
 
