@@ -512,4 +512,4 @@ async function testTokenGeneration() {
         alert("Token Error: " + error.message);
     }
 }
-
+window.showPage = showPage;
