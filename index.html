@@ -389,6 +389,13 @@ window.firebaseDB = {
 const appScript = document.createElement("script");
 appScript.src = "script.js";
 document.body.appendChild(appScript);
+    appScript.onload = () => {
+    console.log("SMART CANTEEN script.js loaded successfully");
+};
+
+appScript.onerror = () => {
+    alert("script.js loading failed!");
+};
 </script>
 
 
